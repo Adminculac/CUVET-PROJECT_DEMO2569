@@ -916,6 +916,22 @@ details.erp-d>summary::-webkit-details-marker{display:none}details.erp-d>summary
 .pf-steps .fsec>.fsec-t:before{content:attr(data-n);display:block;font-size:12.5px;font-weight:700;color:#AD2E57;margin-bottom:2px}
 @media (max-width:760px){.pf-ix .c{width:30px;height:30px}.pf-ix a:before{top:20px}.prop-form.pf-steps>.pf-prog span{display:none}}
 @media print{.pf-prog{display:none!important}}
+
+/* v3.19 รายงาน */
+.rs-grid{display:grid;grid-template-columns:1fr 1.5fr;gap:4px 24px;align-items:start}.rs-grid table{width:100%}
+.rs-h{font-size:15px;color:#1D4673;margin:12px 0 6px}
+.stat-tbl tr.hl td{background:#FFF6E8}.stat-tbl tr.hl td:first-child{font-weight:700;color:#8A4B00}
+.stat-tbl td a{color:#1D4673;font-weight:700;text-decoration:underline}
+.rs-note{font-size:13.5px;margin:6px 0 2px;color:#1E2633}
+.rs-h2{font-size:15px;margin:16px 0 6px;color:#1D4673;scroll-margin-top:12px}
+.rs-list{margin-top:6px;border-top:1px solid #E6EBF2;padding-top:4px}
+.rs-more{margin-top:10px;border:1px solid #E6EBF2;border-radius:10px;padding:8px 12px}.rs-more>summary{cursor:pointer;font-weight:700;color:#1D4673}
+/* v3.19 ERP ติ๊กเลือก */
+.erp-bar{display:flex;align-items:center;gap:10px;margin:0 0 8px}.erp-bar-t{font-size:13px;color:#1D4673}
+.btn.danger[disabled]{opacity:.45;cursor:not-allowed}
+.reg-tbl th.ck,.reg-tbl td.ck{width:34px;text-align:center}.reg-tbl input[type=checkbox]{width:17px;height:17px;accent-color:#AD2E57;cursor:pointer}
+.reg-tbl tr.sel td{background:#FDF0F4}
+@media (max-width:900px){.rs-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -989,7 +1005,7 @@ details.erp-d>summary::-webkit-details-marker{display:none}details.erp-d>summary
    พัฒนาโดย คณะกรรมการฝ่ายบริการวิชาการ คณะสัตวแพทยศาสตร์ จุฬาลงกรณ์มหาวิทยาลัย
    CUVET-SPT v3.0 — ขอบเขต: เปิดโครงการ · คำขอเปลี่ยนแปลง 7 แบบ · ทะเบียนบัญชีธนาคาร (ตัวช่วย) · ปิดโครงการ
    ===================================================================================== */
-const APP={code:'CUVET-SPT',version:'3.18',build:'2569-12-02',year:'2569'};
+const APP={code:'CUVET-SPT',version:'3.19',build:'2569-12-02',year:'2569'};
 const ORG={
   id:'cuvet',
   code:'CUVET',
@@ -1373,11 +1389,6 @@ function alertDays(){const v=Math.round(+S().alertDays);return v>=7&&v<=180?v:OR
 function txCheck(p,x){const block=[],warn=[],flags=[];const c0=regCalc(p),c1=regCalc(p,x);const a=r2(x.amount);
   if(!x.date)block.push('ระบุวันที่');if(!(a>0))block.push('จำนวนเงินต้องมากกว่า 0');if(!String(x.docNo||'').trim())block.push(x.type===TX_RCPT?'ระบุเลขที่ใบเสร็จ':'ระบุเลขที่เอกสารอ้างอิง');
   if(c1.bal<-0.004)block.push('ยอดคงเหลือจะติดลบ ('+fmt2(c1.bal)+') — บัญชีธนาคารติดลบไม่ได้ ตรวจว่าบันทึกผิดหรือขาดรายการเงินเข้า');
-  if(x.type===TX_SUB||x.type===TX_UTIL){const isS=x.type===TX_SUB,out0=isS?c0.subOut:c0.utilOut;
-    if(a>out0+0.004){warn.push((isS?'เงินอุดหนุน':'ค่าสาธารณูปโภค')+'ที่ต้องโอนตามอัตรา คงเหลือ '+fmt2(Math.max(0,out0))+' บาท · รายการนี้โอนมากกว่า '+fmt2(a-Math.max(0,out0))+' บาท');flags.push('โอนเกินยอดที่ต้องโอน');}
-    else if(dedDueNow(p)&&a<out0-0.004){warn.push('ยอดที่ต้องโอน '+fmt2(out0)+' บาท · โอนครั้งนี้ '+fmt2(a)+' · ยังขาด '+fmt2(out0-a)+' บาท ('+dedNote(p)+')');flags.push('โอนไม่ครบ');}}
-  if(x.type===TX_CMT){if(p.endDate&&x.date<p.endDate){warn.push('ข้อบังคับ ข้อ 22: ค่าตอบแทนคณะกรรมการจ่ายเมื่อสิ้นสุดโครงการ ('+fmtDate(p.endDate)+')');flags.push('จ่ายก่อนสิ้นสุดโครงการ');}
-    const need=Math.max(0,c1.subOut)+Math.max(0,c1.utilOut);if(c1.bal<need-0.004){warn.push('ข้อบังคับ ข้อ 22: ต้องไม่ทำให้รายจ่ายเกินรายได้ — หลังจ่าย ยอดคงเหลือ '+fmt2(c1.bal)+' ไม่พอโอนเงินเข้าคณะที่ยังค้าง '+fmt2(need));flags.push('ไม่พอโอนเข้าคณะ');}}
   return {block,warn,flags,c1};}
 function numv(id){return parseFloat((document.getElementById(id).value||'').replace(/[^0-9.\-]/g,''))||0;}
 function saveTx(no){const p=projOf(no);if(!p||!isTeam(p))return;const x=txRead();const k=txCheck(p,x);
@@ -1529,7 +1540,6 @@ function myTasks(){const T=[],today=todayISO();const add=(k,t,d,btn,js)=>T.push(
     if(s.k==='over')add('k-over','เกินกำหนดยื่นขอปิด · '+pid(p),'ข้อบังคับ ข้อ 26 ให้เสนอรายงานรับจ่ายภายใน 60 วันนับจากวันสิ้นสุดโครงการ','ขอปิด',`newRq('${no}','close')`);
     if(s.k==='due1'||s.k==='due2'){const ld=closeDeadlineMeeting(p);add('k-wait',(s.k==='due1'?'สิ้นสุดแล้ว · ส่งหลักฐานและเตรียมขอปิด · ':'ถึงช่วงยื่นขอปิด · ')+p.projNo,ld?('ยื่นขอปิดภายใน '+fmtDate(mtCutoff(ld))+' เพื่อเข้า '+meetingLabel(ld)):'ยื่นขอปิดภายใน 60 วันนับจากวันสิ้นสุดโครงการ','ขอปิด',`newRq('${no}','close')`);}
     if(s.k==='near')add('k-info','ใกล้สิ้นสุดโครงการ · '+pid(p),'สิ้นสุด '+fmtDate(p.endDate)+' · ถ้าต้องขยายเวลา ยื่นคำขอเปลี่ยนแปลงระยะเวลา','เปิดโครงการ',`go('reg','${no}')`);
-    if(regActive(p)&&dedDueNow(p)){const c=regCalc(p);if(c.subOut>0.004||c.utilOut>0.004)add('k-wait','ค้างโอนเงินเข้าคณะ · '+pid(p),'เงินอุดหนุน '+fmt2(Math.max(0,c.subOut))+' · ค่าสาธารณูปโภค '+fmt2(Math.max(0,c.utilOut))+' บาท · '+dedNote(p),'เปิดทะเบียน',`go('reg','${no}')`);}
     if(h&&p.source==='new'&&cuerpDone(p)&&!p.coordinator&&!p.noCoord)add('k-info','มอบหมายผู้ประสานงานโครงการ (ไม่บังคับ) · '+pid(p),'เลือกเจ้าหน้าที่ประจำภาควิชา หรือบุคคลอื่น ให้กรอกแทนได้','มอบหมาย',`openCoord('${no}')`);
   });
   return T;}
@@ -3297,14 +3307,11 @@ function regCard(p){const no=esc(p.projNo),st=p.reg||{};
   const ready=p.source==='new'?cuerpDone(p):!!st.started;
   if(p.source==='new'&&!ready)return `<div class="sec-card"><h3>ทะเบียนบัญชีธนาคาร</h3><div class="box-info">ใช้ได้เมื่อเจ้าหน้าที่ประสานงานกลางบันทึกบัญชีธนาคารของโครงการแล้ว</div></div>`;
   if(p.source==='legacy'&&!st.started&&!isTeam(p))return `<div class="sec-card"><h3>ทะเบียนบัญชีธนาคาร</h3><div class="box-info">โครงการยังไม่เริ่มใช้ทะเบียนบัญชีธนาคาร</div></div>`;
-  if(p.source==='legacy'&&!st.started)return `<div class="sec-card"><h3>ทะเบียนบัญชีธนาคาร <span class="pill st-stop">ไม่บังคับ</span><span class="act"><button class="btn primary sm" onclick="openRegStart('${no}')">เริ่มใช้ทะเบียนบัญชีธนาคาร</button></span></h3><div class="box-info">ตัวช่วยสำหรับคุมเงินเข้า-ออกบัญชีโครงการ ยอดคงเหลือ และยอดที่ต้องโอนเข้าคณะ · เริ่มใช้เมื่อไรก็ได้ โดยกรอกยอดยกมาพร้อมแนบ Statement · เริ่มแล้วปิดการใช้ไม่ได้</div></div>`;
-  const c=regCalc(p);const due=dedDueNow(p);const closed=['ปิดสมบูรณ์','ยกเลิก'].includes(p.status);
+  if(p.source==='legacy'&&!st.started)return `<div class="sec-card"><h3>ทะเบียนบัญชีธนาคาร <span class="pill st-stop">ไม่บังคับ</span><span class="act"><button class="btn primary sm" onclick="openRegStart('${no}')">เริ่มใช้ทะเบียนบัญชีธนาคาร</button></span></h3><div class="box-info">ตัวช่วยบันทึกเงินเข้า-ออกบัญชีโครงการและยอดคงเหลือ · ไม่มีการแจ้งเตือน · เริ่มใช้เมื่อไรก็ได้ โดยกรอกยอดยกมาพร้อมแนบ Statement · เริ่มแล้วปิดการใช้ไม่ได้</div></div>`;
+  const c=regCalc(p);const closed=['ปิดสมบูรณ์','ยกเลิก'].includes(p.status);
   const rows=c.rows.map(o=>{const x=o.x,dir=txDir(x.type);return `<tr class="${o.cx?'cx':''}"><td class="nowrap">${fmtDate(x.date)}</td><td>${esc(x.type)}${x.flags&&x.flags.length&&!o.cx?x.flags.map(f=>`<span class="flag">${esc(f)}</span>`).join(''):''}</td><td>${esc(x.docNo||'')}</td><td class="r in">${dir==='in'?fmt2(x.amount):''}</td><td class="r out">${dir==='out'?fmt2(x.amount):''}</td><td class="r"><b>${o.cx?'':fmt2(o.bal)}</b></td><td class="note" style="font-size:12.5px">${esc(x.note||'')}${x.overNote?'<div><b>เหตุผล:</b> '+esc(x.overNote)+'</div>':''}${o.cx?'<div style="color:#B42318"><b>ยกเลิก:</b> '+esc(x.cancelled.reason||'')+' · '+esc(x.cancelled.by||'')+'</div>':''}</td><td class="no-print">${!o.cx&&!closed&&isTeam(p)?`<button class="btn ghost sm" onclick="cancelTx('${esc(x.id)}')">ยกเลิกรายการ</button>`:''}</td></tr>`;}).join('');
   return `<div class="sec-card"><h3>ทะเบียนบัญชีธนาคาร <span class="pill st-stop">ตัวช่วย · เห็นเฉพาะหัวหน้าโครงการ ผู้ประสานงาน และประธาน/เลขา</span><span class="act no-print">${!closed&&isTeam(p)?`<button class="btn primary sm" onclick="openTx('${no}')">บันทึกรายการ</button>`:''}<button class="btn ghost sm" onclick="printReg('${no}')">พิมพ์ทะเบียน</button></span></h3>
-<div class="ded-grid"><div><div class="k">ยอดคงเหลือในบัญชี</div><div class="v">${fmt2(c.bal)}</div></div><div><div class="k">รายได้รับเข้าบัญชีแล้ว</div><div class="v">${fmt2(c.rcv)}</div></div>
-<div><div class="k">เงินอุดหนุน: โอนแล้ว / ต้องโอน</div><div class="v ${due&&c.subOut>0.004?'bad':''}">${fmt2(c.sub)} / ${fmt2(c.subDue)}</div></div>
-<div><div class="k">ค่าสาธารณูปโภค: โอนแล้ว / ต้องโอน</div><div class="v ${due&&c.utilOut>0.004?'bad':''}">${fmt2(c.util)} / ${fmt2(c.utilDue)}</div></div></div>
-<div class="${due&&(c.subOut>0.004||c.utilOut>0.004)?'box-warn':'box-info'}">${esc(dedNote(p))}${due&&(c.subOut>0.004||c.utilOut>0.004)?' · <b>ค้างโอน เงินอุดหนุน '+fmt2(Math.max(0,c.subOut))+' · ค่าสาธารณูปโภค '+fmt2(Math.max(0,c.utilOut))+' บาท</b>':''}</div>
+<div class="ded-grid"><div><div class="k">ยอดคงเหลือในบัญชี</div><div class="v">${fmt2(c.bal)}</div></div><div><div class="k">เงินเข้า (รวม)</div><div class="v">${fmt2(regSum(c,'in'))}</div></div><div><div class="k">เงินออก (รวม)</div><div class="v">${fmt2(regSum(c,'out'))}</div></div></div>
 ${st.started&&p.source==='legacy'?`<div style="font-size:13px;margin:4px 0">ยอดยกมา ณ ${fmtDate(st.startDate)} ${fmt2(st.balance)} บาท ${st.stmt?fileChip(st.stmt):''}</div>`:''}
 <div class="tbl-wrap"><table class="reg-tbl"><thead><tr><th>วันที่</th><th>รายการ</th><th>เลขที่เอกสาร</th><th class="r">เงินเข้า</th><th class="r">เงินออก</th><th class="r">คงเหลือ</th><th>หมายเหตุ</th><th class="no-print"></th></tr></thead><tbody>${rows||'<tr><td colspan="8"><div class="empty" style="padding:14px">ยังไม่มีรายการ</div></td></tr>'}</tbody></table></div></div>`;}
 function openRegStart(no){const p=projOf(no);if(!p||!isTeam(p))return;FSLOT={stmt:null};
@@ -3338,15 +3345,12 @@ function txRead(){const g=id=>((document.getElementById(id)||{}).value||'').trim
 function txHint(no){const p=projOf(no);const b=document.getElementById('txHintBox');if(!p||!b)return;const x=txRead();
   const dl=document.getElementById('tx_dl');if(dl)dl.innerHTML=(x.type===TX_RCPT?'เลขที่ใบเสร็จ':'เลขที่เอกสารอ้างอิง')+'<span class="req">*</span>';
   const c=regCalc(p);let h='';
-  if(x.type===TX_SUB||x.type===TX_UTIL)h+=`<div class="box-info">${x.type===TX_SUB?'เงินอุดหนุน':'ค่าสาธารณูปโภค'}ที่ต้องโอนคงเหลือ <b>${fmt2(Math.max(0,x.type===TX_SUB?c.subOut:c.utilOut))}</b> บาท · ${esc(dedNote(p))}</div>`;
-  if(x.type===TX_RCPT&&(p.timing||{}).k==='10.4.1'&&x.amount>0)h+=`<div class="box-info">รับเงินงวดนี้แล้ว ต้องโอนเงินอุดหนุน <b>${fmt2(r2(x.amount*p.rates.sub))}</b> และค่าสาธารณูปโภค <b>${fmt2(r2(x.amount*p.rates.util))}</b> บาท (ข้อ 10.4.1)</div>`;
   if(x.amount>0){const k=txCheck(p,x);if(k.block.length&&k.c1.bal<-0.004)h+=`<div class="box-bad">${esc(k.block[k.block.length-1])}</div>`;if(k.warn.length)h+=`<div class="box-warn">${k.warn.map(esc).join('<br>')}</div>`;}
   b.innerHTML=h;}
 let TXW=null;
 function saveTxWarn(){if(!TXW)return;const why=(document.getElementById('tx_why').value||'').trim();if(!why){toast('ระบุเหตุผล','bad');return;}const p=projOf(TXW.no);const {x,k}=TXW;TXW=null;doSaveTx(p,x,k,why);}
 function doSaveTx(p,x,k,why){const rec=Object.assign({id:uid('t'),projNo:p.projNo,at:Date.now(),by:nowName()},x);if(k.flags.length)rec.flags=k.flags;if(why)rec.overNote=why;
   DB.ledger.push(rec);
-  if(x.type===TX_RCPT&&(p.timing||{}).k==='10.4.1'){const s=r2(x.amount*p.rates.sub),u=r2(x.amount*p.rates.util);notifyTeam(p,'โครงการ '+projRef(p)+' — รับเงินงวดแล้ว ต้องโอนเงินเข้าคณะ','บันทึกรับโอนจากผู้สนับสนุน '+fmt2(x.amount)+' บาท (ใบเสร็จ '+x.docNo+')\nตามแนวปฏิบัติ ข้อ 10.4.1 ให้เบิกเงินอุดหนุน '+fmt2(s)+' บาท และค่าสาธารณูปโภค '+fmt2(u)+' บาท ตามสัดส่วนของงวดนี้',true);}
   logAct('บันทึกทะเบียนบัญชีธนาคาร '+pid(p)+' '+x.type+' '+fmt2(x.amount));save();closeModal();render();toast('บันทึกแล้ว'+(k.flags.length?' · ติดธงไว้':''),'ok');}
 function cancelTx(id){const x=(DB.ledger||[]).find(z=>z.id===id);if(!x)return;const p=projOf(x.projNo);if(!p||!isTeam(p))return;
   openModal(`<div class="mh">ยกเลิกรายการ</div><p style="font-size:14px">${fmtDate(x.date)} · ${esc(x.type)} · ${fmt2(x.amount)} บาท · ${esc(x.docNo)}</p><div class="box-info">รายการเดิมยังอยู่ในทะเบียนแบบขีดฆ่า พร้อมเหตุผล — ไม่มีการลบ</div>
@@ -3355,12 +3359,13 @@ function doCancelTx(id){const x=(DB.ledger||[]).find(z=>z.id===id);const p=x&&pr
   const tmp=Object.assign({},x,{cancelled:{reason:why}});const save0=x.cancelled;x.cancelled={reason:why,by:nowName(),at:Date.now()};
   if(regCalc(p).rows.some(o=>!o.cx&&o.bal<-0.004)){x.cancelled=save0;toast('ยกเลิกไม่ได้ — ยอดคงเหลือช่วงหลังจะติดลบ','bad');return;}
   logAct('ยกเลิกรายการทะเบียน '+pid(p)+' '+x.type+' '+fmt2(x.amount)+' เหตุผล '+why);save();closeModal();render();toast('ยกเลิกรายการแล้ว','ok');}
+function regSum(c,d){return r2(c.rows.filter(o=>!o.cx&&txDir(o.x.type)===d).reduce((s,o)=>s+r2(o.x.amount),0));}
 function printReg(no){const p=projOf(no);if(!p||!bankOk(p))return;const c=regCalc(p);const st=p.reg||{};const bk=(p.cuerp&&p.cuerp.acctNo)?p.cuerp:(st.bank||{});
   const rows=c.rows.map(o=>{const x=o.x,dir=txDir(x.type);return `<tr${o.cx?' style="text-decoration:line-through"':''}><td>${fmtDate(x.date)}</td><td>${esc(x.type)}</td><td>${esc(x.docNo||'')}</td><td class="r">${dir==='in'?fmt2(x.amount):''}</td><td class="r">${dir==='out'?fmt2(x.amount):''}</td><td class="r">${o.cx?'':fmt2(o.bal)}</td><td>${esc(x.note||'')}${o.cx?' (ยกเลิก: '+esc(x.cancelled.reason||'')+')':''}${x.overNote?' · '+esc(x.overNote):''}</td></tr>`;}).join('');
   const html=`<div class="rpt" data-title="ทะเบียนบัญชีธนาคาร ${esc(pid(p))}">${rptHead('ทะเบียนบัญชีธนาคาร',esc(projRef(p)))}
 <table class="rpt-tbl" style="margin-bottom:8px"><tr><td style="width:24%">โครงการ</td><td>${pidHtml(p,true)} ${esc(p.fullName||'')}</td></tr><tr><td>บัญชี</td><td>${esc(bk.bank||'')} ${bk.branch?'สาขา'+esc(bk.branch):''} เลขที่ ${esc(bk.acctNo||'')} ชื่อบัญชี ${esc(bk.acctName||'')}</td></tr>${st.started&&p.source==='legacy'?`<tr><td>ยอดยกมา</td><td>${fmt2(st.balance)} บาท ณ ${fmtDate(st.startDate)}</td></tr>`:''}</table>
 <table class="rpt-tbl" style="font-size:12px"><tr><th>วันที่</th><th>รายการ</th><th>เลขที่เอกสาร</th><th class="r">เงินเข้า</th><th class="r">เงินออก</th><th class="r">คงเหลือ</th><th>หมายเหตุ</th></tr>${rows}<tr><td colspan="5" style="font-weight:700">ยอดคงเหลือ</td><td class="r" style="font-weight:700">${fmt2(c.bal)}</td><td></td></tr></table>
-<table class="rpt-tbl" style="margin-top:8px"><tr><td>รายได้รับเข้าบัญชี</td><td class="r">${fmt2(c.rcv)}</td><td>เงินอุดหนุน โอนแล้ว / ต้องโอน</td><td class="r">${fmt2(c.sub)} / ${fmt2(c.subDue)}</td></tr><tr><td>กรณีการเบิก (ข้อ 10.4)</td><td>${esc(timingLabel(p.timing))}</td><td>ค่าสาธารณูปโภค โอนแล้ว / ต้องโอน</td><td class="r">${fmt2(c.util)} / ${fmt2(c.utilDue)}</td></tr></table><div style="margin-top:14px;font-size:12.5px;color:#000">พิมพ์จากระบบโดย ${esc((CURRENT_USER&&CURRENT_USER.name)||'')} เมื่อ ${thDT(Date.now())} · ทะเบียนนี้เป็นเครื่องมือช่วยของหัวหน้าโครงการ ไม่ใช่เอกสารที่ต้องยื่นคณะกรรมการ</div></div>`;
+<table class="rpt-tbl" style="margin-top:8px"><tr><td>เงินเข้า (รวม)</td><td class="r">${fmt2(regSum(c,'in'))}</td><td>เงินออก (รวม)</td><td class="r">${fmt2(regSum(c,'out'))}</td></tr></table><div style="margin-top:14px;font-size:12.5px;color:#000">พิมพ์จากระบบโดย ${esc((CURRENT_USER&&CURRENT_USER.name)||'')} เมื่อ ${thDT(Date.now())} · ทะเบียนนี้เป็นเครื่องมือช่วยของหัวหน้าโครงการ ไม่ใช่เอกสารที่ต้องยื่นคณะกรรมการ</div></div>`;
   doPrint(html,'ทะเบียนบัญชีธนาคาร '+no);}
 
 /* ================= ทะเบียนโครงการจาก ERP (ZCFMRP104) · นำเข้าโครงการเดิม ================= */
@@ -3471,14 +3476,15 @@ function vErp(arg){if(!canImport())return vDash();if(ERPV.code)return vLgForm(ER
   const imp=(DB.projects||[]).filter(p=>p.source==='legacy');const unl=imp.filter(p=>!p.headUser);
   const T=todo.filter(x=>erpQ([x.code,x.vendor,x.name,x.head,x.dept,x.mf&&x.mf.fullName,x.mf&&x.mf.headName].join(' '))).sort((a,b)=>(a.start||'').localeCompare(b.start||'')||a.code.localeCompare(b.code));
   const I=imp.filter(p=>erpQ([p.projNo,p.erpCode,p.fullName,p.headName,p.headUser,p.dept].join(' ')));
-  const D=del.filter(x=>erpQ([x.code,x.vendor,x.name,x.head,x.deleted.reason].join(' ')));
+  const D=del.filter(x=>erpQ([x.code,x.vendor,x.name,x.head].join(' ')));
   const A=E.filter(x=>erpQ([x.code,x.vendor,x.name,x.head].join(' ')));
   const stOf=x=>{if(!x.mf)return '<span class="pill">ยังไม่กรอก</span>';const n=lgCheck(x).length;return n?`<span class="pill st-wait">กรอกค้างไว้ · ขาด ${n}</span>`:'<span class="pill st-done">ครบ รอบันทึก</span>';};
   const q=ERPV.q.trim();const none='<div class="empty" style="padding:14px">ไม่พบรายการที่ค้นหา</div>';
   const sec=(k,title,n,found,body,col,flag)=>{const op=q?found>0:!!ERPV.open[k];return `<details class="sec-card erp-d" ${op?'open':''} ontoggle="erpTog('${k}',this)"><summary><span class="erp-st"${col?` style="color:${col}"`:''}>${title}</span><span class="erp-n">${n}</span>${q?`<span class="erp-f">พบ ${found}</span>`:''}${flag||''}</summary><div class="erp-b">${body}</div></details>`;};
-  const tTodo=T.length?`<div class="tbl-wrap"><table class="reg-tbl"><thead><tr><th>รหัสโครงการ</th><th>ศูนย์ต้นทุน</th><th>ชื่อโครงการ (ERP)</th><th>หัวหน้าโครงการ</th><th>ระยะเวลา</th><th>สถานะ</th><th></th><th></th></tr></thead><tbody>${T.map(x=>`<tr><td class="nowrap"><b>${esc(x.vendor||'—')}</b></td><td class="nowrap">${esc(x.code)}</td><td>${esc(x.name)}</td><td>${esc(x.head||'-')}</td><td class="nowrap">${fmtDate(x.start)||'-'} – ${fmtDate(x.endExt||x.end)||'-'}</td><td>${stOf(x)}</td><td><button class="btn ${x.mf?'ghost':'primary'} sm" onclick="go('erp','new:${esc(x.code)}')">${x.mf?'กรอกต่อ':'กรอกข้อมูล'}</button></td><td><button class="btn ghost sm" style="color:#9B1C1C;border-color:#E3A0A0" onclick="erpDel('${esc(x.code)}')">ลบ</button></td></tr>`).join('')}</tbody></table></div>`:none;
+  ERPSEL=new Set([...ERPSEL].filter(c=>T.some(x=>x.code===c)));const allOn=T.length&&T.every(x=>ERPSEL.has(x.code));
+  const tTodo=T.length?`<div class="erp-bar"><button class="btn danger sm" id="erpDelBtn" ${ERPSEL.size?'':'disabled'} onclick="erpDelSel()">ลบที่เลือก${ERPSEL.size?' ('+ERPSEL.size+')':''}</button><span class="erp-bar-t">ติ๊กหน้ารายการที่ไม่นำเข้า แล้วกดลบครั้งเดียว · ดึงกลับได้</span></div><div class="tbl-wrap"><table class="reg-tbl"><thead><tr><th class="ck"><input type="checkbox" title="เลือกทั้งหมด" ${allOn?'checked':''} onchange="erpSelAll(this.checked)"></th><th>รหัสโครงการ</th><th>ศูนย์ต้นทุน</th><th>ชื่อโครงการ (ERP)</th><th>หัวหน้าโครงการ</th><th>ระยะเวลา</th><th>สถานะ</th><th></th></tr></thead><tbody>${T.map(x=>`<tr class="${ERPSEL.has(x.code)?'sel':''}"><td class="ck"><input type="checkbox" ${ERPSEL.has(x.code)?'checked':''} onchange="erpSel('${esc(x.code)}',this.checked)"></td><td class="nowrap"><b>${esc(x.vendor||'—')}</b></td><td class="nowrap">${esc(x.code)}</td><td>${esc(x.name)}</td><td>${esc(x.head||'-')}</td><td class="nowrap">${fmtDate(x.start)||'-'} – ${fmtDate(x.endExt||x.end)||'-'}</td><td>${stOf(x)}</td><td><button class="btn ${x.mf?'ghost':'primary'} sm" onclick="go('erp','new:${esc(x.code)}')">${x.mf?'กรอกต่อ':'กรอกข้อมูล'}</button></td></tr>`).join('')}</tbody></table></div>`:none;
   const tImp=I.length?`${unl.length?`<div style="color:var(--red);font-weight:700;margin-bottom:6px">ยังไม่ผูกหัวหน้าโครงการ ${unl.length} โครงการ</div>`:''}<div class="tbl-wrap"><table class="reg-tbl"><thead><tr><th>รหัสโครงการ</th><th>ศูนย์ต้นทุน</th><th>ชื่อโครงการ</th><th>หัวหน้าโครงการ</th><th>ภาควิชา</th><th></th></tr></thead><tbody>${I.slice().sort((a,b)=>(!a.headUser?0:1)-(!b.headUser?0:1)||a.projNo.localeCompare(b.projNo)).map(p=>`<tr><td class="nowrap"><a href="#" onclick="go('reg','${esc(p.projNo)}');return false"><b>${esc(pid(p))}</b></a></td><td>${esc(p.erpCode||'')}</td><td>${esc(p.fullName||'')}</td><td>${esc(p.headName||'')}<div style="font-size:12.5px">${p.headUser?esc(p.headUser):'<span class="flag">ยังไม่ผูกบัญชี</span>'}</div></td><td>${esc(p.dept||'')}</td><td>${legacyLocked(p)?'':`<button class="btn ghost sm" onclick="lgLink('${esc(p.projNo)}')">${p.headUser?'แก้ไข':'ผูกหัวหน้าโครงการ'}</button>`}</td></tr>`).join('')}</tbody></table></div>`:none;
-  const tDel=(D.length?`<div class="tbl-wrap"><table class="reg-tbl"><thead><tr><th>รหัสโครงการ</th><th>ศูนย์ต้นทุน</th><th>ชื่อโครงการ (ERP)</th><th>ลบโดย</th><th>เหตุผล</th><th></th></tr></thead><tbody>${D.map(x=>`<tr><td class="nowrap"><b>${esc(x.vendor||'—')}</b></td><td class="nowrap">${esc(x.code)}</td><td>${esc(x.name)}${x.mf?'<div style="font-size:12.5px;color:#1D4673">มีข้อมูลที่กรอกค้างไว้ · ดึงกลับแล้วกรอกต่อได้</div>':''}</td><td>${esc(x.deleted.by||'')}<div style="font-size:12.5px">${esc(thDTFull(x.deleted.at))}</div></td><td>${esc(x.deleted.reason||'')}</td><td><button class="btn ghost sm" onclick="erpRestore('${esc(x.code)}')">ดึงกลับ</button></td></tr>`).join('')}</tbody></table></div>`:none)+'<div style="font-size:13px;color:#1D4673;margin-top:6px">อัปโหลดไฟล์ ZCFMRP104 ซ้ำ รายการที่ลบจะไม่กลับมาเอง · กด ดึงกลับ ถ้าลบผิด</div>';
+  const tDel=(D.length?`<div class="tbl-wrap"><table class="reg-tbl"><thead><tr><th>รหัสโครงการ</th><th>ศูนย์ต้นทุน</th><th>ชื่อโครงการ (ERP)</th><th>ลบโดย</th><th></th></tr></thead><tbody>${D.map(x=>`<tr><td class="nowrap"><b>${esc(x.vendor||'—')}</b></td><td class="nowrap">${esc(x.code)}</td><td>${esc(x.name)}${x.mf?'<div style="font-size:12.5px;color:#1D4673">มีข้อมูลที่กรอกค้างไว้ · ดึงกลับแล้วกรอกต่อได้</div>':''}</td><td>${esc(x.deleted.by||'')}<div style="font-size:12.5px">${esc(thDTFull(x.deleted.at))}</div></td><td><button class="btn ghost sm" onclick="erpRestore('${esc(x.code)}')">ดึงกลับ</button></td></tr>`).join('')}</tbody></table></div>`:none)+'<div style="font-size:13px;color:#1D4673;margin-top:6px">อัปโหลดไฟล์ ZCFMRP104 ซ้ำ รายการที่ลบจะไม่กลับมาเอง · กด ดึงกลับ ถ้าลบผิด</div>';
   const tAll=`<div class="tbl-wrap"><table class="reg-tbl"><thead><tr><th>ศูนย์ต้นทุน</th><th>รหัสโครงการ</th><th>ชื่อโครงการ (ERP)</th><th>หัวหน้าโครงการ</th><th>ระยะเวลา</th><th class="r">แผนรายรับ</th><th>สถานะ ERP</th><th>ในระบบ</th></tr></thead><tbody>${A.slice().sort((a,b)=>(a.end||'').localeCompare(b.end||'')).map(x=>{const p=erpProjOf(x.code);return `<tr><td>${esc(x.code)}</td><td>${esc(x.vendor||'')}</td><td>${esc(x.name)}</td><td>${esc(x.head||'')}</td><td class="nowrap">${fmtDate(x.start)} – ${fmtDate(x.endExt||x.end)}</td><td class="r">${fmt2(x.estRevenue||0)}</td><td>${x.closedInErp?'<span class="pill st-stop">ปิดแล้ว</span>':esc(x.stText||'ยังไม่ปิด')}</td><td>${p?'นำเข้าแล้ว':x.deleted?'ลบออก':'—'}</td></tr>`;}).join('')}</tbody></table></div>`;
   const inSet=isCmt();
   return `${inSet?`<div class="head"><div><h1>ตั้งค่าระบบ</h1><div class="desc">${esc(ORG.sysName)} · รุ่น ${esc(APP.version)}</div></div></div>${setTabsHtml('erp')}`:''}<div class="head"><div>${inSet?'<h2 style="margin:0;font-size:20px;color:var(--blue-dd)">นำเข้าทะเบียน ERP</h2>':'<h1>นำเข้าทะเบียน ERP</h1>'}<div class="desc">หลังบ้าน · โครงการเดิมที่ยังไม่ปิดใน ERP · ใช้รหัสโครงการ 7 หลักตามแนวปฏิบัติ</div></div><label class="btn ${E.length?'ghost':'primary'}">อัปโหลดไฟล์ ZCFMRP104<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="erpFile(this)"></label></div>
@@ -3602,31 +3608,60 @@ function saveMeeting(id){if(!isCmt())return;const g=x=>((document.getElementById
 function delMeeting(id){if(!confirm('ลบครั้งประชุมนี้?'))return;DB.meetings=(DB.meetings||[]).filter(m=>m.id!==id);logAct('ลบครั้งประชุม');save();render();}
 
 /* ================= รายงาน: สถานะโครงการ · สรุปโครงการที่แล้วเสร็จประจำปี ================= */
-const RG=[['g1','ดำเนินการ / รอตั้งรหัส',['run','setup']],['g2','ใกล้สิ้นสุด',['near']],['g3','สิ้นสุดแล้ว · รอส่งหลักฐาน / รอยื่นขอปิด',['due1','due2']],['g4','เกินกำหนดขอปิด',['over']],['g5','กำลังปิด (ยื่นแล้ว / อนุมัติปิด รอโอน)',['closing','appr']],['g6','ปิดสมบูรณ์ / ยกเลิก',['done','cancel']]];
-function rgOf(p){const k=projStatus(p).k;return (RG.find(g=>g[2].includes(k))||RG[0])[0];}
+/* v3.19 รายงานสถานะ: ตามขั้นตอนที่ใช้งานจริงในระบบ (ข้อเสนอ → โครงการ → ปิด) + ทะเบียน ERP */
+const RG=[['setup','อนุมัติแล้ว · รอตั้งรหัสโครงการและชุดงบ',['setup']],['run','ดำเนินการ',['run']],['near','ใกล้สิ้นสุด',['near']],['due','สิ้นสุดแล้ว · รอยื่นขอปิด',['due1','due2']],['over','เกินกำหนดยื่นขอปิด',['over']],['closing','ยื่นขอปิดแล้ว · รอมติ',['closing']],['done','ปิดสมบูรณ์',['done']],['cancel','ยกเลิกโครงการ',['cancel']]];
+const PG=[['pd','ร่าง · ยังไม่ยื่น',['ร่าง']],['p1','รอ '+ORG.svcAbbr,['ยื่นขออนุมัติ']],['p2','รอ '+ORG.execAbbr,[ST_EXEC]],['p3','รอ '+ORG.finAbbr,[ST_FIN]],['pr','ส่งกลับแก้ไข',['ส่งกลับแก้ไข']],['px','ไม่อนุมัติ',['ไม่อนุมัติ']]];
+function rgOf(p){const k=projStatus(p).k;return (RG.find(g=>g[2].includes(k))||RG[1])[0];}
 function reportScope(){if(isCmt()||isStaff())return DB.projects||[];const d=myDeptHead();return (DB.projects||[]).filter(p=>d.includes(p.dept));}
+function reportProps(){let L=(DB.proposals||[]).filter(pr=>PG.some(g=>g[2].includes(pr.status)));if(!(isCmt()||isStaff())){const d=myDeptHead();L=L.filter(pr=>d.includes(pr.dept||pr.unit));}if(RPT_DEPT)L=L.filter(pr=>(pr.dept||pr.unit)===RPT_DEPT);return L;}
 let RPT_DEPT='',RPT_TAB='status';
 function vReport(arg){if(arg==='annual'||arg==='status')RPT_TAB=arg;const tab=RPT_TAB;
-  return `<div class="head"><div><h1>รายงาน</h1><div class="desc">${isCmt()||isStaff()?'ทุกโครงการ':'โครงการในภาควิชาที่ท่านเป็นหัวหน้า'}</div></div></div>
+  return `<div class="head"><div><h1>รายงาน</h1><div class="desc">${isCmt()||isStaff()?'ทุกโครงการ':'โครงการในภาควิชาที่ท่านเป็นหัวหน้า'} · ข้อมูล ณ ${fmtDate(todayISO())}</div></div></div>
 <div class="nf-tabs no-print" style="margin-bottom:12px"><button class="${tab==='status'?'on':''}" onclick="go('report','status')">รายงานสถานะโครงการ</button>${isCmt()?`<button class="${tab==='annual'?'on':''}" onclick="go('report','annual')">สรุปโครงการที่แล้วเสร็จประจำปี</button>`:''}</div>
 ${tab==='annual'&&isCmt()?vAnnual():vStatusRpt()}`;}
 function statusData(){let P=reportScope();if(RPT_DEPT)P=P.filter(p=>p.dept===RPT_DEPT);
-  const cnt={};RG.forEach(g=>cnt[g[0]]={n:0,o:0});P.forEach(p=>{const g=rgOf(p);cnt[g][p.source==='legacy'?'o':'n']++;});
-  const showErp=(isCmt()||isStaff())&&!RPT_DEPT;const notImp=showErp?(DB.erp||[]).filter(x=>!x.closedInErp&&!x.deleted&&!erpImported(x.code)):[];
-  return {P,cnt,notImp,showErp};}
-function statusTable(D){let tn=0,to=0;const rows=RG.map(g=>{const c=D.cnt[g[0]];tn+=c.n;to+=c.o;return `<tr><td>${esc(g[1])}</td><td class="r">${c.n}</td><td class="r">${c.o}</td><td class="r"><b>${c.n+c.o}</b></td></tr>`;}).join('');
-  return `<table class="stat-tbl"><tr><th>สถานะ</th><th class="r">โครงการใหม่</th><th class="r">โครงการเดิม</th><th class="r">รวม</th></tr>${rows}${D.showErp?`<tr><td>ยังไม่นำเข้าระบบ (มีใน ERP)</td><td class="r">—</td><td class="r">${D.notImp.length}</td><td class="r"><b>${D.notImp.length}</b></td></tr>`:''}<tr class="tot"><td>รวมทั้งหมด</td><td class="r">${tn}</td><td class="r">${to+D.notImp.length}</td><td class="r">${tn+to+D.notImp.length}</td></tr></table>`;}
-function statusList(D,print){const order=['g4','g3','g2','g5x','g1','g6'];const by={};D.P.forEach(p=>{(by[rgOf(p)]=by[rgOf(p)]||[]).push(p);});
-  const sec=(g)=>{const L=(by[g[0]]||[]).slice().sort((a,b)=>(a.endDate||'').localeCompare(b.endDate||''));if(!L.length)return '';
-    return `<h3 style="font-size:15px;margin:14px 0 6px;color:#1D4673">${esc(g[1])} (${L.length})</h3><table class="${print?'rpt-tbl':'stat-tbl'}" style="font-size:13px"><tr><th>รหัสโครงการ</th><th>ชื่อโครงการ</th><th>หัวหน้าโครงการ</th><th>ภาควิชา</th><th>ที่มา</th><th>สิ้นสุด</th><th>หมายเหตุ</th></tr>${L.map(p=>{const s=projStatus(p);const d=daysAfterEnd(p);const tags=[];if(openReqs(p).some(r=>r.kind!=='close'&&r.submittedAt))tags.push('มีคำขอรอพิจารณา');if(p.source==='new'&&!cuerpDone(p)&&p.approval&&daysBetween(p.approval.execDate||todayISO(),todayISO())>7)tags.push('รอเจ้าหน้าที่ประสานงานกลางเกิน 7 วัน');
-      return `<tr><td class="nowrap">${print?pidHtml(p):`<a href="#" onclick="go('reg','${esc(p.projNo)}');return false">${pidHtml(p)}</a>`}</td><td>${esc(p.fullName||'')}</td><td>${esc(p.headName||'')}</td><td>${esc(p.dept||'')}</td><td>${p.source==='legacy'?'เดิม':'ใหม่'}</td><td class="nowrap">${fmtDate(p.endDate)}</td><td>${esc(s.k==='over'?'เลยกำหนด '+(d-ORG.deadlines.close)+' วัน':s.t)}${tags.length?'<br>'+tags.map(esc).join(' · '):''}</td></tr>`;}).join('')}</table>`;};
-  let h=['g4','g3','g5','g2','g1','g6'].map(k=>sec(RG.find(g=>g[0]===k))).join('');
-  if(D.showErp&&D.notImp.length)h+=`<h3 style="font-size:15px;margin:14px 0 6px;color:#1D4673">ยังไม่นำเข้าระบบ (${D.notImp.length})</h3><table class="${print?'rpt-tbl':'stat-tbl'}" style="font-size:13px"><tr><th>ศูนย์ต้นทุน</th><th>ชื่อโครงการ (ERP)</th><th>สิ้นสุด (ERP)</th><th>หมายเหตุ</th></tr>${D.notImp.slice().sort((a,b)=>(a.end||'').localeCompare(b.end||'')).map(x=>`<tr><td>${esc(x.code)}</td><td>${esc(x.name)}</td><td>${fmtDate(x.end)}${x.endExt&&x.endExt!==x.end?' (ขยายใน ERP '+fmtDate(x.endExt)+')':''}</td><td>${erpNotStarted(x)?'ยังไม่เริ่มใน ERP':'รอยืนยันวันสิ้นสุดเมื่อนำเข้า'}</td></tr>`).join('')}</table>`;
+  const cnt={};RG.forEach(g=>cnt[g[0]]={n:0,o:0});P.forEach(p=>{cnt[rgOf(p)][p.source==='legacy'?'o':'n']++;});
+  const live=P.filter(p=>!['done','cancel'].includes(projStatus(p).k));
+  const reqs=live.filter(p=>openReqs(p).some(r=>r.kind!=='close'&&r.submittedAt));
+  const PR=reportProps();const pc={};PG.forEach(g=>pc[g[0]]=PR.filter(pr=>g[2].includes(pr.status)).length);
+  const showErp=(isCmt()||isStaff())&&!RPT_DEPT;let erp=null;
+  if(showErp&&(DB.erp||[]).length){const open=(DB.erp||[]).filter(x=>!x.closedInErp);
+    erp={open:open.length,imp:open.filter(x=>erpImported(x.code)).length,part:open.filter(x=>!x.deleted&&!erpImported(x.code)&&x.mf).length,
+      todo:open.filter(x=>!x.deleted&&!erpImported(x.code)&&!x.mf),del:open.filter(x=>x.deleted&&!erpImported(x.code)).length};}
+  return {P,cnt,live,reqs,PR,pc,erp,showErp};}
+function rsLink(k,n,print){return print||!n?String(n):`<a href="#" onclick="var e=document.getElementById('rs-${k}');if(e)e.scrollIntoView({behavior:'smooth'});return false">${n}</a>`;}
+function statusTable(D,print){const T=print?'rpt-tbl':'stat-tbl';const H=(t)=>`<h3 class="rs-h">${t}</h3>`;
+  const pTot=PG.reduce((s,g)=>s+D.pc[g[0]],0);
+  const tp=`${H('1. แบบข้อเสนอขอโครงการใหม่ (ยังไม่เป็นโครงการ)')}<table class="${T}"><tr><th>ขั้นตอน</th><th class="r">จำนวน</th></tr>${PG.map(g=>`<tr${['p1','p2','p3'].includes(g[0])&&D.pc[g[0]]?' class="hl"':''}><td>${esc(g[1])}</td><td class="r">${rsLink('p_'+g[0],D.pc[g[0]],print)}</td></tr>`).join('')}<tr class="tot"><td>รวม</td><td class="r">${pTot}</td></tr></table>`;
+  let tn=0,to=0;const rows=RG.map(g=>{const c=D.cnt[g[0]];tn+=c.n;to+=c.o;const hot=['due','over'].includes(g[0])&&(c.n+c.o);return `<tr${hot?' class="hl"':''}><td>${esc(g[1])}${g[0]==='near'?' (ภายใน '+alertDays()+' วัน)':''}</td><td class="r">${c.n}</td><td class="r">${c.o}</td><td class="r"><b>${rsLink(g[0],c.n+c.o,print)}</b></td></tr>`;}).join('');
+  const tj=`${H('2. โครงการในระบบ')}<table class="${T}"><tr><th>สถานะ</th><th class="r">โครงการใหม่</th><th class="r">โครงการเดิม</th><th class="r">รวม</th></tr>${rows}<tr class="tot"><td>รวม</td><td class="r">${tn}</td><td class="r">${to}</td><td class="r">${tn+to}</td></tr></table>
+<div class="rs-note">ในจำนวนนี้ มีคำขอเปลี่ยนแปลงรอพิจารณา <b>${rsLink('req',D.reqs.length,print)}</b> โครงการ</div>`;
+  const e=D.erp;const te=e?`${H('3. โครงการเดิมจากทะเบียน ERP (ยังไม่ปิดใน ERP)')}<table class="${T}"><tr><th>รายการ</th><th class="r">จำนวน</th></tr><tr><td>นำเข้าระบบแล้ว</td><td class="r">${e.imp}</td></tr><tr><td>กรอกค้างไว้ · ยังไม่บันทึก</td><td class="r">${e.part}</td></tr><tr${e.todo.length?' class="hl"':''}><td>ยังไม่นำเข้า</td><td class="r">${rsLink('erp',e.todo.length,print)}</td></tr><tr><td>ลบออก · ไม่นำเข้า</td><td class="r">${e.del}</td></tr><tr class="tot"><td>รวมในทะเบียน ERP</td><td class="r">${e.open}</td></tr></table>`:'';
+  return `<div class="rs-grid"><div>${tp}${te}</div><div>${tj}</div></div>${!print&&!RPT_DEPT&&(isCmt()||isStaff())?deptTable():''}`;}
+/* ตารางรายภาควิชา (ประธาน/เลขา และเจ้าหน้าที่) */
+function deptTable(print){const P=reportScope(),PR=(DB.proposals||[]).filter(pr=>['ยื่นขออนุมัติ',ST_EXEC,ST_FIN,'ส่งกลับแก้ไข'].includes(pr.status));
+  const ds=deptList().filter(d=>P.some(p=>p.dept===d)||PR.some(pr=>(pr.dept||pr.unit)===d));if(!ds.length)return '';
+  const k=p=>projStatus(p).k;
+  const row=d=>{const L=P.filter(p=>p.dept===d);const a=PR.filter(pr=>(pr.dept||pr.unit)===d).length,run=L.filter(p=>['setup','run','near'].includes(k(p))).length,due=L.filter(p=>['due1','due2'].includes(k(p))).length,ov=L.filter(p=>k(p)==='over').length,cl=L.filter(p=>k(p)==='closing').length,dn=L.filter(p=>k(p)==='done').length;
+    return `<tr><td>${esc(d)}</td><td class="r">${a}</td><td class="r">${run}</td><td class="r">${due}</td><td class="r"${ov?' style="color:#B42318;font-weight:700"':''}>${ov}</td><td class="r">${cl}</td><td class="r">${dn}</td></tr>`;};
+  return `<h3 class="rs-h">4. แยกตามภาควิชา</h3><div class="tbl-wrap"><table class="${print?'rpt-tbl':'stat-tbl'}"><tr><th>ภาควิชา</th><th class="r">ข้อเสนอรอพิจารณา</th><th class="r">ดำเนินการ</th><th class="r">รอยื่นขอปิด</th><th class="r">เกินกำหนด</th><th class="r">รอมติปิด</th><th class="r">ปิดสมบูรณ์</th></tr>${ds.map(row).join('')}</table></div>`;}
+function statusList(D,print){const by={};D.P.forEach(p=>{(by[rgOf(p)]=by[rgOf(p)]||[]).push(p);});const T=print?'rpt-tbl':'stat-tbl';
+  const lnk=p=>print?pidHtml(p):`<a href="#" onclick="go('reg','${esc(p.projNo)}');return false">${pidHtml(p)}</a>`;
+  const ptab=(id,title,L)=>!L.length?'':`<h3 id="rs-${id}" class="rs-h2">${esc(title)} (${L.length})</h3><table class="${T}" style="font-size:13px"><tr><th>รหัสโครงการ</th><th>ชื่อโครงการ</th><th>หัวหน้าโครงการ</th><th>ภาควิชา</th><th>ที่มา</th><th>สิ้นสุด</th><th>หมายเหตุ</th></tr>${L.slice().sort((a,b)=>(a.endDate||'').localeCompare(b.endDate||'')).map(p=>{const s=projStatus(p);const d=daysAfterEnd(p);const tags=[];if(openReqs(p).some(r=>r.kind!=='close'&&r.submittedAt))tags.push('มีคำขอรอพิจารณา');if(p.source==='new'&&!cuerpDone(p)&&p.approval&&daysBetween(p.approval.execDate||todayISO(),todayISO())>7)tags.push('รอเจ้าหน้าที่ประสานงานกลางเกิน 7 วัน');
+      return `<tr><td class="nowrap">${lnk(p)}</td><td>${esc(p.fullName||'')}</td><td>${esc(p.headName||'')}</td><td>${esc(p.dept||'')}</td><td>${p.source==='legacy'?'เดิม':'ใหม่'}</td><td class="nowrap">${fmtDate(p.endDate)}</td><td>${esc(s.k==='over'?'เลยกำหนด '+(d-ORG.deadlines.close)+' วัน':s.t)}${tags.length?'<br>'+tags.map(esc).join(' · '):''}</td></tr>`;}).join('')}</table>`;
+  let h='';
+  PG.filter(g=>g[0]!=='pd'&&g[0]!=='px').forEach(g=>{const L=D.PR.filter(pr=>g[2].includes(pr.status));if(!L.length)return;
+    h+=`<h3 id="rs-p_${g[0]}" class="rs-h2">ข้อเสนอ · ${esc(g[1])} (${L.length})</h3><table class="${T}" style="font-size:13px"><tr><th>เลขที่แบบข้อเสนอ</th><th>ชื่อโครงการ</th><th>หัวหน้าโครงการ</th><th>ภาควิชา</th><th>ยื่นเมื่อ</th></tr>${L.map(pr=>`<tr><td class="nowrap">${esc(propNoOf(pr)||'-')}</td><td>${esc(pr.projName||'(ยังไม่ตั้งชื่อ)')}</td><td>${esc(pr.headName||'')}</td><td>${esc(pr.dept||pr.unit||'')}</td><td class="nowrap">${pr.submittedAt?esc(thDT(pr.submittedAt)):'-'}</td></tr>`).join('')}</table>`;});
+  ['over','due','closing','near','setup'].forEach(k=>{const g=RG.find(x=>x[0]===k);h+=ptab(k,g[1],by[k]||[]);});
+  h+=ptab('req','มีคำขอเปลี่ยนแปลงรอพิจารณา',D.reqs);
+  if(print){h+=ptab('run','ดำเนินการ',by.run||[])+ptab('done','ปิดสมบูรณ์',by.done||[])+ptab('cancel','ยกเลิกโครงการ',by.cancel||[]);}
+  else h+=['run','done','cancel'].map(k=>{const L=by[k]||[];if(!L.length)return '';const g=RG.find(x=>x[0]===k);return `<details id="rs-${k}" class="rs-more"><summary>${esc(g[1])} (${L.length})</summary>${ptab(k+'x','',L).replace(/<h3[^>]*>[^<]*<\/h3>/,'')}</details>`;}).join('');
+  if(D.erp&&D.erp.todo.length)h+=`<h3 id="rs-erp" class="rs-h2">ทะเบียน ERP · ยังไม่นำเข้า (${D.erp.todo.length})</h3><table class="${T}" style="font-size:13px"><tr><th>รหัสโครงการ</th><th>ศูนย์ต้นทุน</th><th>ชื่อโครงการ (ERP)</th><th>หัวหน้าโครงการ</th><th>สิ้นสุด (ERP)</th></tr>${D.erp.todo.slice().sort((a,b)=>(a.end||'').localeCompare(b.end||'')).map(x=>`<tr><td>${esc(x.vendor||'—')}</td><td>${esc(x.code)}</td><td>${esc(x.name)}</td><td>${esc(x.head||'')}</td><td class="nowrap">${fmtDate(x.endExt||x.end)}</td></tr>`).join('')}</table>`;
   return h;}
 function vStatusRpt(){const D=statusData();const depts=(isCmt()||isStaff())?deptList():myDeptHead();
-  return `<div class="panel" style="padding:16px 18px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px" class="no-print"><select onchange="RPT_DEPT=this.value;render()"><option value="">${isCmt()||isStaff()?'ทุกภาควิชา':'ทุกภาควิชาที่ท่านดูแล'}</option>${depts.map(d=>`<option ${d===RPT_DEPT?'selected':''}>${esc(d)}</option>`).join('')}</select><button class="btn primary sm" style="margin-left:auto" onclick="printStatus()">พิมพ์ A4</button></div>
-${statusTable(D)}${statusList(D)}</div>`;}
-function printStatus(){const D=statusData();const html=`<div class="rpt" data-title="รายงานสถานะโครงการ ${todayISO()}">${rptHead('รายงานสถานะโครงการบริการวิชาการ',(RPT_DEPT?esc(RPT_DEPT)+'<br>':'')+'ข้อมูล ณ '+fmtDate(todayISO()))}${statusTable(D).replace('class="stat-tbl"','class="rpt-tbl"')}<div style="page-break-before:always"></div>${statusList(D,true)}</div>`;doPrint(html,'รายงานสถานะโครงการ');}
+  return `<div class="panel" style="padding:16px 18px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px" class="no-print"><select style="max-width:340px" onchange="RPT_DEPT=this.value;render()"><option value="">${isCmt()||isStaff()?'ทุกภาควิชา':'ทุกภาควิชาที่ท่านดูแล'}</option>${depts.map(d=>`<option ${d===RPT_DEPT?'selected':''}>${esc(d)}</option>`).join('')}</select><button class="btn primary sm" style="margin-left:auto" onclick="printStatus()">พิมพ์ A4</button></div>
+${statusTable(D)}<div class="rs-list">${statusList(D)}</div></div>`;}
+function printStatus(){const D=statusData();const html=`<div class="rpt" data-title="รายงานสถานะโครงการ ${todayISO()}">${rptHead('รายงานสถานะโครงการบริการวิชาการ',(RPT_DEPT?esc(RPT_DEPT)+'<br>':'')+'ข้อมูล ณ '+fmtDate(todayISO()))}${statusTable(D,true)}${!RPT_DEPT&&(isCmt()||isStaff())?deptTable(true):''}<div style="page-break-before:always"></div>${statusList(D,true)}</div>`;doPrint(html,'รายงานสถานะโครงการ');}
 /* ---- สรุปโครงการที่แล้วเสร็จในปีบัญชี (แนวปฏิบัติ ข้อ 21.2) ---- */
 let ANN_FY=null;
 function closedDate(p){const r=(p.requests||[]).slice().reverse().find(x=>x.kind==='close'&&x.execOk);return r?r.execOk.date:(p.closeApproved&&p.closeApproved.date)||'';}
@@ -3659,7 +3694,7 @@ function printProjSheet(no){const p=projOf(no);if(!p)return;const ap=p.approval|
   const tx=rc.rows.map(o=>{const x=o.x,dir=txDir(x.type);return `<tr${o.cx?' style="text-decoration:line-through"':''}><td>${fmtDate(x.date)}</td><td>${esc(x.type)}</td><td>${esc(x.docNo||'')}</td><td class="r">${dir==='in'?fmt2(x.amount):''}</td><td class="r">${dir==='out'?fmt2(x.amount):''}</td><td class="r">${o.cx?'':fmt2(o.bal)}</td></tr>`;}).join('');
   const sec4=!bankOk(p)?'':`${H('4. บัญชีธนาคารของโครงการ')}<table class="rpt-tbl">${row('ธนาคาร / สาขา',esc(bk.bank||'-')+(bk.branch?' สาขา'+esc(bk.branch):''))}${row('เลขที่บัญชี',esc(bk.acctNo||'-'))}${row('ชื่อบัญชี',esc(bk.acctName||'-'))}</table>
 <div class="pp-sec"><table class="rpt-tbl" style="font-size:12px;margin-top:8px"><tr><th>วันที่</th><th>รายการ</th><th>เลขที่เอกสาร</th><th class="r">เงินเข้า</th><th class="r">เงินออก</th><th class="r">คงเหลือ</th></tr>${tx||'<tr><td colspan="6">ยังไม่มีรายการ</td></tr>'}<tr><td colspan="5" style="font-weight:700">ยอดคงเหลือ</td><td class="r" style="font-weight:700">${fmt2(rc.bal)}</td></tr></table></div>
-<table class="rpt-tbl" style="margin-top:8px"><tr><td>รายได้รับเข้าบัญชี</td><td class="r">${fmt2(rc.rcv)}</td><td>เงินอุดหนุน โอนแล้ว / ต้องโอน</td><td class="r">${fmt2(rc.sub)} / ${fmt2(rc.subDue)}</td></tr><tr><td>ค่าตอบแทนคณะกรรมการที่จ่าย</td><td class="r">${fmt2(rc.cmt)}</td><td>ค่าสาธารณูปโภค โอนแล้ว / ต้องโอน</td><td class="r">${fmt2(rc.util)} / ${fmt2(rc.utilDue)}</td></tr></table>`;
+<table class="rpt-tbl" style="margin-top:8px"><tr><td>เงินเข้า (รวม)</td><td class="r">${fmt2(regSum(rc,'in'))}</td><td>เงินออก (รวม)</td><td class="r">${fmt2(regSum(rc,'out'))}</td></tr></table>`;
   doPrint(`<div class="rpt" data-title="ทะเบียนโครงการ ${esc(pid(p))}">${rptHead('ทะเบียนโครงการบริการวิชาการ',esc(projRef(p)))}${sec1}${sec2}${sec3}${sec4}<div style="margin-top:10px;font-size:12px">พิมพ์จากระบบโดย ${esc(nowName())} ${thDT(Date.now())}</div></div>`,'ทะเบียนโครงการ '+no);}
 
 /* ================= กระบวนการใช้งาน (การ์ดตามขั้น · ไฮไลต์งานของผู้ใช้ · กดไปยังเมนูได้) ================= */
@@ -3683,7 +3718,7 @@ const PROC=[
   {r:'head',t:'ตรวจ รับรอง และยื่น',d:'กดยื่นได้เฉพาะหัวหน้าโครงการ',b:'ประธาน / เลขา · จัดเข้าครั้งประชุม',v:'rqmenu'},
   {r:'sec',t:'บันทึกมติสองชั้น',d:'คก.ฝ่ายบริการวิชาการ → คก.บริหาร',b:'หัวหน้าโครงการ · อนุมัติแล้วแจ้งเจ้าหน้าที่ประสานงานกลาง',v:'agenda'},
   {r:'central',t:'ยืนยันปรับใน CUERP',d:'ระบบใช้ค่าใหม่ตามมติทันที',b:'หัวหน้าโครงการ',v:'reg'}],[
-  {r:'team',t:'ทะเบียนบัญชีธนาคาร (ตัวช่วย)',d:'เงินเข้า-ออก · ยอดคงเหลือ · ยอดที่ต้องโอนเข้าคณะ · ไม่บังคับ',b:'เตือนตามกรณีการเบิกเงินอุดหนุนฯ (ข้อ 10.4)',v:'reg'},
+  {r:'team',t:'ทะเบียนบัญชีธนาคาร (ตัวช่วย)',d:'เงินเข้า-ออก · ยอดคงเหลือ · ไม่บังคับ',b:'ไม่มีการแจ้งเตือน',v:'reg'},
   {r:'sys',t:'เตือนกำหนดเวลา',d:'ใกล้สิ้นสุด · 1 ก.ย. (ส่งหลักฐานภายใน 15 ก.ย.)',b:'หัวหน้าโครงการ · ผู้ประสานงาน · เลขา',v:'dash'}]]},
  {t:'ระยะ 3 · ปิดโครงการ',rows:[[
   {r:'sys',t:'เตือนส่งหลักฐานและขอปิด',d:'45 วันหลังสิ้นสุด · ครั้งประชุมสุดท้ายก่อนครบ 60 วัน',b:'หัวหน้าโครงการ · เกิน 60 วันแจ้งประธานและเลขา',v:'dash'},
@@ -4054,14 +4089,14 @@ let PF_T=null;document.addEventListener('input',function(e){if(e.target.closest&
 document.addEventListener('change',function(e){if(e.target.closest&&e.target.closest('#main .prop-form')){clearTimeout(PF_T);PF_T=setTimeout(()=>{try{pfBar();}catch(x){}},120);}});
 function thDTFull(ts){if(!ts)return '';const d=new Date(ts);if(isNaN(d))return '';const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return 'วันที่ '+thLong(iso)+' เวลา '+String(d.getHours()).padStart(2,'0')+'.'+String(d.getMinutes()).padStart(2,'0')+' น.';}
 /* ================= v3.16 นำเข้าทะเบียน ERP: ลบรายการที่ไม่ใช้ · ดึงกลับ ================= */
-function erpDel(code){const e=erpRow(code);if(!e||!canImport()||erpImported(code))return;
-  openModal(`<div class="mh">ลบรายการออกจากรายการรอกรอก</div><p style="font-size:14px"><b>${esc(e.vendor||'—')}</b> · ศูนย์ต้นทุน ${esc(code)} · ${esc(e.name||'')}</p>
-<div class="box-info">ใช้เมื่อรายการนี้ไม่ต้องนำเข้าระบบ เช่น ไม่ใช่โครงการบริการวิชาการ · ${e.mf?'ข้อมูลที่กรอกค้างไว้เก็บไว้ให้ · ':''}ระบบเก็บประวัติไว้ และดึงกลับได้ภายหลัง · อัปโหลดไฟล์ ZCFMRP104 ซ้ำ รายการนี้จะไม่กลับมาเอง</div>
-<div class="fld"><label for="ed_r">เหตุผลที่ลบ<span class="req">*</span></label><input id="ed_r" maxlength="300"></div>
-<div class="mf"><button class="btn ghost" onclick="closeModal()">ยกเลิก</button><button class="btn danger" onclick="erpDelSave('${esc(code)}')">ลบรายการ</button></div>`);}
-function erpDelSave(code){const e=erpRow(code);if(!e||!canImport())return;const r=String((document.getElementById('ed_r')||{}).value||'').trim();if(!r){toast('ระบุเหตุผลที่ลบ','bad');return;}
-  e.deleted={reason:r,by:nowName(),byEmail:myEmail(),at:Date.now()};e.delLog=(e.delLog||[]).concat([{act:'ลบ',reason:r,by:nowName(),at:Date.now()}]).slice(-20);
-  logAct('ลบรายการทะเบียน ERP '+code+' · '+r);save();closeModal();render();toast('ลบรายการแล้ว · ดึงกลับได้ที่ "รายการที่ลบออก"','ok');}
+let ERPSEL=new Set();
+function erpSel(code,on){on?ERPSEL.add(code):ERPSEL.delete(code);render();}
+function erpSelAll(on){const T=(DB.erp||[]).filter(x=>!x.closedInErp&&!x.deleted&&!erpImported(x.code)&&erpQ([x.code,x.vendor,x.name,x.head,x.dept,x.mf&&x.mf.fullName,x.mf&&x.mf.headName].join(' ')));T.forEach(x=>on?ERPSEL.add(x.code):ERPSEL.delete(x.code));render();}
+function erpDelSel(){if(!canImport())return;const L=[...ERPSEL].map(erpRow).filter(e=>e&&!e.deleted&&!erpImported(e.code));if(!L.length)return;
+  const part=L.filter(e=>e.mf).length;if(!confirm('ลบ '+L.length+' รายการออกจากรายการรอกรอก?'+(part?'\n(มี '+part+' รายการที่กรอกค้างไว้ · ข้อมูลเก็บไว้ให้ ดึงกลับแล้วกรอกต่อได้)':'')))return;
+  const t=Date.now();L.forEach(e=>{e.deleted={by:nowName(),byEmail:myEmail(),at:t};e.delLog=(e.delLog||[]).concat([{act:'ลบ',by:nowName(),at:t}]).slice(-20);});
+  ERPSEL.clear();logAct('ลบรายการทะเบียน ERP '+L.length+' รายการ: '+L.map(e=>e.code).join(', '));save();render();toast('ลบ '+L.length+' รายการแล้ว · ดึงกลับได้ที่ "รายการที่ลบออก"','ok');}
+function erpDel(code){ERPSEL=new Set([code]);erpDelSel();}
 function erpRestore(code){const e=erpRow(code);if(!e||!canImport()||!e.deleted)return;if(!confirm('ดึงรายการ '+(e.vendor||code)+' กลับเข้ารายการรอกรอก?'))return;
   e.delLog=(e.delLog||[]).concat([{act:'ดึงกลับ',by:nowName(),at:Date.now()}]).slice(-20);e.deleted=null;logAct('ดึงรายการทะเบียน ERP กลับ '+code);save();render();toast('ดึงกลับแล้ว','ok');}
 function erpQ(s){const q=ERPV.q.trim().toLowerCase();return !q||String(s||'').toLowerCase().indexOf(q)>=0;}
